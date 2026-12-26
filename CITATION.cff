@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: Please cite the preprint when referring to the mathematical results. The review package contains the proof and the arithmetic checks.
+type: software
+title: Sharp Dyads III review package
+authors:
+- family-names: Thomson
+  given-names: Neil
+version: v1.0
+date-released: '2026-12-26'
+repository-code: https://github.com/Pealie/sharp-dyads-iii
+repository-artifact: https://github.com/Pealie/sharp-dyads-iii/releases/download/v1.0/Sharp_Dyads_III.zip
+url: https://github.com/Pealie/sharp-dyads-iii/releases/tag/v1.0
+preferred-citation:
+  type: unpublished
+  status: preprint
+  authors:
+  - family-names: Thomson
+    given-names: Neil
+  title: Sharp Dyads III. A 24-detector bound for distinct and simple zeros of the Riemann zeta-function
+  version: v1.0
+  year: 2026
+  month: 12
+  date-released: '2026-12-26'
+  url: https://pealie.github.io/sharp-dyads-iii/
+  identifiers:
+  - type: url
+    value: https://pealie.github.io/sharp-dyads-iii/Sharp_Dyads_III.pdf
+    description: Full text of the preprint
+  notes: Prime-Pair Research Programme, preprint for specialist review.

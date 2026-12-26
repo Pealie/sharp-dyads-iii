@@ -1,0 +1,299 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[left=24mm,right=24mm,top=25mm,bottom=24mm,headheight=23pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{lmodern,amsmath,amssymb,booktabs,microtype,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{132F40}
+\definecolor{teal}{HTML}{06635C}
+\definecolor{muted}{HTML}{49616A}
+\definecolor{rulecol}{HTML}{B4CCC9}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,
+pdfauthor={Neil Thomson},pdftitle={Sharp Dyads III. A 24-detector bound for distinct and simple zeros of the Riemann zeta-function},
+pdfsubject={Prime-Pair Research Programme, preprint v1.0, 26 December 2026},
+pdfkeywords={analytic number theory, zero multiplicity, Riemann zeta-function, formal verification, Lean}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{muted}\small\sffamily SHARP DYADS III\enspace / \enspace PREPRINT v1.0}
+\fancyhead[R]{\color{muted}\small\sffamily NEIL THOMSON}
+\fancyfoot[L]{\color{muted}\small\sffamily Prime-Pair Research Programme}
+\fancyfoot[C]{\color{muted}\small\sffamily 26 December 2026}
+\fancyfoot[R]{\color{muted}\small\sffamily \thepage\enspace / \enspace\pageref*{last}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulecol}\leaders\hrule height .45pt\hfill}}
+\newcommand{\sect}[2]{\phantomsection\pdfbookmark[1]{#1. #2}{sec#1}\par
+{\color{ink}\fontsize{16}{19}\selectfont\bfseries\textcolor{teal}{#1}\quad #2\par}\vspace{2pt}}
+\newcommand{\subh}[1]{\par\smallskip{\color{teal}\bfseries #1}\par\nobreak}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\newcommand{\lbl}[1]{\textcolor{teal}{\sffamily\small\bfseries #1}}
+\newcommand{\tabhead}[1]{{\small\sffamily\bfseries\color{muted}#1}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\E}{\mathcal E_T}
+\newcommand{\scaleT}{\mathcal D(T)}
+\newcommand{\site}[2]{\href{https://www.riemannzeta.fun/submissions/#1}{#2}}
+\newcommand{\gh}[2]{\href{https://github.com/josusanmartin/riemann/#1}{#2}}
+\newcommand{\refitem}[2]{\par\noindent\hangindent=2.15em\hangafter=1\makebox[2.15em][l]{\textcolor{teal}{[#1]}}#2\par}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6.3pt}\setlength{\emergencystretch}{1.4em}
+\linespread{1.102}\raggedbottom
+\renewcommand{\arraystretch}{1.16}
+\begin{document}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{4pt}
+\pdfbookmark[0]{Sharp Dyads III}{title}
+{\color{teal}\sffamily\bfseries\large Sharp Dyads III\par}
+{\color{ink}\fontsize{20}{23.5}\selectfont\bfseries
+A 24-detector bound for distinct and simple\\zeros of the Riemann zeta-function\par}
+\vspace{2pt}
+{\large Neil Thomson}\hfill{\sffamily\small\color{muted}Preprint for specialist review}\par
+\vspace{3pt}{\color{teal}\hrule height 1pt}\vspace{5pt}
+{\small\textbf{Abstract.}
+Under the Riemann hypothesis, we keep Liu's 24 derivative detectors fixed, enlarge the factor acting on the simple-zero class from 77 to 156 columns and add separate corrections for double and higher-multiplicity zeros. The lower limiting proportion of distinct zeros on the critical line is at least $85.75618031075\%$ on both sharp dyadic and cumulative intervals. The corresponding lower bound for simple zeros is $71.5123606215\%$. A reduction in the charge for residual coefficients accounts for most of the gain over the preceding certificate. Every non-empty proper subset of the three updates worsens the original certificate when the other inputs are held fixed. We give an exact arithmetic comparison, describe the Lean and nanoda verification, and trace the reuse of the midpoint estimate from \emph{Sharp Dyads II} in subsequent proofs.\par}
+\medskip
+\sect{1}{Statement and scope}
+For an interval $I$ of ordinates, let $N(I)$ count non-trivial zeros of $\zeta$ with multiplicity, $D(I)$ count distinct zero locations on $\Re s=1/2$, and $S(I)$ count simple zeros. We abbreviate $N((a,b])$ to $N(a,b)$ and likewise for $D$ and $S$. A double zero on the line contributes $2,1,0$ to these counts, respectively.
+
+\textbf{Theorem 1.} \emph{Under the Riemann hypothesis (RH), for each of $I_T=(T,2T]$ and $I_T=(0,T]$,}
+\begin{align}
+ \liminf_{T\to\infty}\frac{D(I_T)}{N(I_T)}
+ &\ge \kappa=\frac{17151236062150}{20000000000000}
+ =0.8575618031075, \label{distinct}\\
+ \liminf_{T\to\infty}\frac{S(I_T)}{N(I_T)}
+ &\ge 2\kappa-1=0.715123606215. \label{simple}
+\end{align}
+Each statement allows an arbitrarily small positive loss for all sufficiently large $T$. No effective starting height is supplied. We state the analytic premise explicitly. The verification service linked its pinned RH proof before replaying the distinct-zero result [8,9].
+
+\subh{Comparison with Sharp Dyads II}
+The ranked 24-detector certificate in \emph{Sharp Dyads II} [1,2] gave $85.75617844026\%$ for the first proportion. The increase is exactly $0.00000187049$ percentage points. With the same 24 detectors, the new simple-zero consequence also exceeds the earlier 25-detector value $71.51235971204\%$. It remains below the $71.51239163226\%$ reported in [1] with 92 detectors and the original weights. Those larger calculations have a separate verification history.
+
+Wiktorowicz [7] held the preceding distinct-zero record of $85.756179372764344\ldots\%$. The improvement over that record is approximately $0.000000937986$ percentage points. Section 4 separates the change in the projection from the change in the estimate for the residuals.
+
+The new proof concerns the choice of positive forms and the control of their residuals. The analytic family of detectors and the underlying prime weights stay fixed. The ranked certificate establishes \eqref{distinct}. The short argument for \eqref{simple} is given in Section 3.
+\newpage
+\sect{2}{Enlarging the projection at fixed detector count}
+We use the moment and local positivity results of Knausg{\aa}rd and Liu [3,4], in the normalisation of [1, Sections 2 and 6]. For a non-negative height weight $h$ majorising $1$ on $[1,2]$, put $k_h=\int_{\mathbb R} h(u)\,du$ and $\scaleT=T\log T/(2\pi)$. Write
+\[
+ \E f=\frac{1}{k_h\scaleT}
+ \sum_{\rho\ \mathrm{distinct}}m_\rho h(\gamma/T)f(\rho),
+ \qquad \rho=\tfrac12+i\gamma .
+\]
+Here $m_\rho$ is the multiplicity. The sum ranges over both signs of $\gamma$. The admissible weights can be chosen with $k_h$ arbitrarily close to one from above.
+
+Let $d$ be the column of 24 detectors and $x$ the column of 181 polynomial coordinates, including the constant. Each detector contains $\zeta'(\rho)$ and therefore vanishes at a multiple zero. Let $G$ and $L$ be the endpoint real Gram matrix of $d$ and the endpoint real mixed matrix of $d$ with $x$, of sizes $24\times24$ and $24\times181$. These are limits of weighted pairings taken first at fixed $0<\theta<1/2$, $0<\psi<1$, then as $(\theta,\psi)$ approaches $(1/2,1)$ from within the domain.
+
+\subh{A lower bound from completing the square}
+For a real vector $y$ of length 181 and a real vector $b$ of length 24, we have
+\[
+ {\bf1}_{m_\rho=1}|y^{\mathsf T}x|^2
+ \ \ge\ 2\Re\{(y^{\mathsf T}x)\overline{b^{\mathsf T}d}\}-|b^{\mathsf T}d|^2 .
+\]
+At a simple zero this follows by expanding a square. At a multiple zero both sides vanish. The limiting contribution on the right is $2b^{\mathsf T}Ly-b^{\mathsf T}Gb$. The positive semidefinite Gram matrix is invertible by the checked rational inverse. Choosing $b=G^{-1}Ly$ and summing over the columns of $Y$ gives
+\begin{equation}
+ P(Y)=\tr\big((LY)^{\mathsf T}G^{-1}LY\big). \label{proj}
+\end{equation}
+Writing $Y=[Y_0\ U]$ with 77 original columns and 79 further columns, the trace separates as $P(Y)=P(Y_0)+P(U)$. In particular $P(U)\ge0$. The dimensions of $G$ and $L$ have not changed.
+
+\subh{The three multiplicity classes}
+The simple-class factor now has 156 columns. The classes $m=2$ and $m\ge3$ keep a common 95-column factor and receive distinct additional factors $X_1$ and $X_2$ of widths 129 and 122. Each update $XX^{\mathsf T}$ is positive semidefinite. The extra entries lie on a $2^{-29}$ grid and are stored as multiples of 16 in units of $2^{-33}$.
+
+In particular the three changes in the positive forms on the common coordinates are
+\[
+ \Delta Z_0=UU^{\mathsf T},\qquad
+ \Delta Z_1=X_1X_1^{\mathsf T},\qquad
+ \Delta Z_2=X_2X_2^{\mathsf T}.
+\]
+Expanding each quadratic form once per unordered pair doubles the off-diagonal entries. These changes therefore affect the centred coefficient range even on rows where the signed moment is fixed.
+
+The design seeks to bring the three residual coefficient arrays closer together. The proof checks the individual factors and a common bound for the remainders. The trace increase alone cannot predict the change in the final bound, since all three arrays enter the next calculation.
+\newpage
+\sect{3}{One residual charge and two counting intervals}
+Write $c=0,1,2$ for $m=1,2,\ge3$, respectively. Let $(a_0,a_1,a_2)=(1,1/2,0)$, so $a_c\le 1/m$ on its class. Subtract the simple-class square of Section 2 and the other certified forms $Q_c$ from the corresponding constant. Collecting symmetric pairs $r$ gives
+\[
+ a_c={\bf1}_{c=0}\|Y^{\mathsf T}x\|^2+Q_c+\sum_r v_{cr}f_r,
+ \qquad f_r=\Re(U_r\overline{V_r}).
+\]
+Here $Q_c$ includes the remaining squares, local forms and scalar adjustment of [1]. The local positivity estimates apply to recombined admissible rows, after averaging and passing to the endpoint. We use no pointwise positivity assumption for every local form.
+
+\subh{Choice of centre}
+For a pair with known signed total moment $O_r$ set $s_r=(\ell_r+u_r)/2$, where $\ell_r=\min_c v_{cr}$ and $u_r=\max_c v_{cr}$. Otherwise put $s_r=0$. Define $b_r=\max_c |v_{cr}-s_r|$. Only one class occurs at a given zero. Consequently
+\[
+ \sum_c{\bf1}_{c(\rho)=c}v_{cr}f_r\ge s_r f_r-b_r|f_r|.
+\]
+The split assigned to $r$ gives $|f_r|\le |F_r||H_r|$. Cauchy--Schwarz bounds the weighted mean by $(\E|F_r|^2\,\E|H_r|^2)^{1/2}$, with the fourth-moment variant of [1, Section 6] where required. Let $B_r$ be the certified upper bound after taking limits. When $|O_r|\le B_r$, the lower estimate $sO_r-B_r\max(u_r-s,s-\ell_r)$ has slopes $O_r+B_r$ and $O_r-B_r$ on the two sides of the midpoint. Thus the midpoint is optimal for that pair given only these bounds.
+
+The moment limits and the projection now yield, in the order of limits of Section 2,
+\begin{equation}
+ \liminf_{T\to\infty}\E(1/m)\ge K=P(Y)+A-E,\quad
+ A=\sum_{\text{known }r}s_rO_r,\quad E\ge\sum_r b_r B_r. \label{score}
+\end{equation}
+The left side is independent of the two interior parameters. Only finitely many moment entries enter this estimate, so pointwise convergence at fixed parameters followed by endpoint continuity suffices. The formal step is \code{verify\_shared} in [8]. The integer evaluation in Section 4 gives $K\ge\kappa$.
+
+\subh{Removing the weight}
+Since $\E 1\to1$, the non-negative loss $1-1/m$ gives
+\[
+ 0\le N(T,2T)-D(T,2T)\le k_h\scaleT\,\E(1-1/m).
+\]
+Use $N(T,2T)\sim\scaleT$ and then let $k_h\downarrow1$. This proves \eqref{distinct} on dyads. For any $0<\delta<\kappa$, sum $D\ge(\kappa-\delta)N$ over successive halved intervals down to a fixed threshold. The omitted count is bounded independently of $T$. Division by $N(0,T)$ and passage to $\delta\downarrow0$ give the cumulative result.
+
+Finally, if $n_j$ counts locations of multiplicity $j$, then under RH on either interval
+\[
+ S=2D-N+\sum_{j\ge3}(j-2)n_j\ge 2D-N.
+\]
+This proves \eqref{simple}. Equality holds precisely when no multiplicity exceeds two. \hfill$\square$
+\newpage
+\sect{4}{An exact comparison of the certificates}
+The 181 coordinates give $181\cdot182/2=16\,471$ unordered pairs, including the diagonal. The calculation uses their signed moments and another $14\,750$ terms controlled by the split bounds. We call one row in this combined list an event. In total there are $31\,221$ events.
+
+\subh{Integer calculation}
+Use the names of the integer arrays in the Lean file [8]. Write $L=\mathrm{LN}/Q_L$, $G^{-1}=\mathrm{DN}/Q_D$ and $Y=Y_{\!N}/2^{33}$. The code verifies the scaled inverse by multiplication. With $H=\mathrm{LN}\,Y_{\!N}$, put
+\[
+ p=\tr(H^{\mathsf T}\mathrm{DN}\,H),\qquad d=Q_D Q_L^2\,2^{66},
+ \qquad t=2^{52}S_{\rm scale},\quad q=Q_O,\quad a=2^{104}.
+\]
+Here $S_{\rm scale}$ denotes the stored coefficient scale \code{S}, unrelated to the zero count. For integer coefficients $V_c=t v_{cr}$ set $M=\min V_c+\max V_c$ on signed rows and $M=0$ otherwise. Let $R=\max_c|2V_c-M|$. Thus $M=2t s_r$ and $R=2t b_r$. Accumulate $b=\sum M(qO_r)$ over signed rows and $e=\sum R(aB_r)$ over all rows, using the rounded-up bounds. These are the integers \code{BP} and \code{EI}. The comparison reduces to
+\begin{equation}
+ K=\frac p d+\frac{b}{2tq}-\frac{e}{2ta},\qquad
+ 17151236062150\le 2\cdot10^{13}K<17151236062151. \label{floor}
+\end{equation}
+The Lean target needs the left inequality. The accompanying integer calculation checks both. The unrounded value exceeds $\kappa$ by about $8.89\times10^{-15}$. In particular, the exact published percentage is obtained from the fraction in \eqref{distinct}, independently of the number of places shown on the leaderboard.
+
+\subh{Where the gain arises}
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\tabhead{Term} & \tabhead{Sharp Dyads II [2]} & \tabhead{Z-4265 [7]} & \tabhead{Sharp Dyads III [8]}\\
+\midrule
+$P$ & 0.150806854588650 & 0.150806854588650 & 0.150806855352438\\
+$A$ & 0.706754965619419 & 0.706754963262954 & 0.706754963401924\\
+$E$ & 0.000000035805459 & 0.000000024123961 & 0.000000015646854\\
+\midrule
+$K$ & 0.857561784402610 & 0.857561793727643 & 0.857561803107508\\
+\bottomrule
+\end{tabular*}
+\end{center}
+{\small\color{muted}Table 1. Proportions truncated independently at 15 decimal places. All differences below use the full rational values. Z-4265 is Wiktorowicz's preceding distinct-zero certificate.\par}
+
+In units of $10^{-9}$, the increase over Z-4265 is
+\[
+ \Delta K=\Delta P+\Delta A-\Delta E
+ \ \simeq\ 0.763788+0.138970+8.477107=9.379865.
+\]
+The first 77 columns, mixed moments and scaled inverse agree entry by entry in the three sources. Consequently $\Delta P$ is exactly the trace from the appended 79 columns. The sign of $\Delta A$ depends on the comparison certificate.
+
+Thus $90.38\%$ of this net change comes from the lower charge. Relative to \emph{Sharp Dyads II}, $A$ actually falls by $2.217495\times10^{-9}$, while $E$ falls by $20.158606\times10^{-9}$. This accounting concerns the three terms of \eqref{score}. To assess the interaction of the factors themselves we must recompute the centres after each change.
+\newpage
+\sect{5}{Why the three updates work together}
+Keep the original blocks, moment data, splits and norm bounds fixed. Let $J$ be a subset of $\{U,X_1,X_2\}$. Add the Gram updates for the members of $J$, compute the projection with the corresponding columns, then recompute all centres and radii. Write $K_J$ for the resulting value of \eqref{score}. The cases $J=\varnothing$ and $J=\{U,X_1,X_2\}$ reproduce the integer totals of [2] and [8], respectively.
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\tabhead{Updates included} & \tabhead{Charge $10^9 E$} & \tabhead{Value $K_J$} & \tabhead{$10^9(K_J-K_\varnothing)$}\\
+\midrule
+None & 35.805460 & 0.857561784402610 & $0$\\
+$U$ & 49.321424 & 0.857561770895913 & $-13.506696$\\
+$X_1$ & 57.171293 & 0.857561762083301 & $-22.319309$\\
+$X_2$ & 58.136627 & 0.857561761173750 & $-23.228859$\\
+$U,X_1$ & 48.183937 & 0.857561771952942 & $-12.449668$\\
+$U,X_2$ & 48.660190 & 0.857561771503292 & $-12.899317$\\
+$X_1,X_2$ & 47.626611 & 0.857561771134404 & $-13.268206$\\
+\midrule
+$U,X_1,X_2$ & 15.646854 & 0.857561803107508 & \textcolor{teal}{$+18.704899$}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+{\small\color{muted}Table 2. All eight subsets, evaluated in exact arithmetic by \code{events.py}. Values of $K_J$ are truncated. The scaled columns are rounded to six places. The six intermediate comparisons are numerical experiments with fixed updates.\par}
+
+Each individual update and every pair of updates gives a lower value than the original certificate. Even the best proper non-empty subset, $\{U,X_1\}$, loses $12.449668\times10^{-9}$. A search accepting only a strict improvement after adding one of these whole blocks would stop before the first addition.
+
+\subh{A simultaneous path}
+There is a simple explanation for the difference between a joint search and the discrete test. Give each of the three \emph{Gram matrices} an independent multiplier in $[0,1]$. The projection is affine in the multipliers, as are the three coefficients of each row. Set $\ell=\min_c v_c$ and $u=\max_c v_c$. The net contribution of a signed row with moment $O$ and bound $B$ is
+\[
+ \frac{O+B}{2}\,\ell+\frac{O-B}{2}\,u .
+\]
+The exact check gives $|O|\le B$ for all 16,471 signed pairs. Thus this contribution is concave. The minimum of affine functions is concave and the maximum is convex. The unsigned expression $-B\max_c |v_c|$ is also concave. Their sum with the projection defines a concave, piecewise affine function $K(\lambda)$ for these fixed data. Thus, writing $\mathbf1=(1,1,1)$, for $0<s\le1$ we have
+\[
+ K(s\mathbf1)\ge (1-s)K(\mathbf0)+sK(\mathbf1)>K(\mathbf0).
+\]
+This statement concerns the real-valued objective before discretisation. It gives no optimality claim and does not require that each intermediate point have a certificate on the chosen dyadic grid.
+\newpage
+\sect{6}{Verification engineering}
+The 25 December run of version 7 reached the service time limit [10]. Version 8 kept the target fractions, detector data and three updates. It changed how the prover represents and checks the finite calculation. Both interval conclusions reuse the same weighted estimate.
+
+\subh{From the stored data to the two integer sums}
+\textbf{Local forms.} The proof checks the sums over groups of local terms before sorting. The larger sort has twenty merge passes. An intermediate list is certified after five passes, and a composition lemma identifies the remaining fifteen with the original calculation. The representation of large even integers uses exact left shifts. Neither step discards low-order bits.
+
+\textbf{Moment entries.} The projection uses 181 coordinates expressed in a basis of 191 entries. A sparse representation shared by ten triangular slices avoids repeated expansion of zero coefficients. Depth-eight indexing suffices since $191\le2^8$. The proof identifies a calculation on positive and negative integer parts with the signed dot product and checks the resulting entries against the original specification.
+
+\textbf{Midpoint sums.} The 18 block outputs determine three coefficients for each event. A single traversal produces both $M(qO_r)$ and $R(aB_r)$ in the notation of Section 4. For a signed event the integer radius $R$ is the difference of the two extreme coefficients. On other rows the credit vanishes and $R=2\max_c|V_c|$. The lemma \code{joint\_eq} identifies the paired recursion with the two original sums on arbitrary lists.
+
+Write $W_i$ for the pair of remaining totals at the start of segment $i$ and $J_i$ for the locally computed pair. The proof checks $W_i=J_i+W_{i+1}$ down to a zero suffix. There are 27 segments of 1,120 rows and a final segment of 981. Intermediate witnesses reduce the size of each evaluation while the equalities still determine the full totals. The independent arithmetic script reconstructs the 28 pairs, including the terminal $(0,0)$.
+
+\subh{What was measured}
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\tabhead{Midpoint test} & \tabhead{Build} & \tabhead{Export} & \tabhead{nanoda} & \tabhead{Lean replay} & \tabhead{Both replays}\\
+\midrule
+v7, 14 segments & 323.824 & 39.919 & 103.998 & 243.571 & 347.569\\
+Paired, 14 segments & 322.620 & 42.783 & 82.044 & 281.456 & 363.500\\
+v8, 28 segments & 241.579 & 31.635 & 74.270 & 177.151 & 251.421\\
+\bottomrule
+\end{tabular*}
+\end{center}
+{\small\color{muted}Table 3. Author's local component measurements on 25 December, in wall seconds. One run per variant, with imports already available. Some jobs overlapped. See \code{verification/midpoint.csv}.\par}
+
+Pairing alone took longer across the two replays in this trial. With smaller segments the combined replay fell by 96.148 seconds, or $27.66\%$ relative to v7. These timings cover only the midpoint test. The full local attempt ended during compilation under memory pressure. The successful service run used a 28\,GiB retry. The public log gives the verdict, without a breakdown of the successful worker's time between kernels.
+\newpage
+\sect{7}{Reuse of the Sharp Dyads II estimate}
+The following chronology concerns the two 24-detector submissions accompanying \emph{Sharp Dyads II}. The source notices identify what later authors reused. The numerical ordering alone would give no evidence of that dependence.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllr@{}}
+\toprule
+\tabhead{December 2026} & \tabhead{Author} & \tabhead{Count} & \tabhead{Certified percentage}\\
+\midrule
+21, 01:23 UTC & N Thomson [2] & Simple & $71.51235688052$\\
+21, 21:25 UTC & N Thomson [2] & Distinct & $85.75617844026$\\
+22, 09:28 UTC & Bei Yi [6] & Distinct & $85.756179372560151\ldots$\\
+25, 03:24 UTC & R. Wiktorowicz [7] & Distinct & $85.756179372764344\ldots$\\
+25, 11:31 UTC & R. Wiktorowicz [7] & Simple & $71.512358745528688\ldots$\\
+26, 12:46 UTC & N Thomson [8] & Distinct & $\mathbf{85.75618031075}$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+{\small\color{muted}Table 4. Selected verified records. Times identify the minute of verification. An ellipsis indicates truncation. Each row has its own attestation, linked in \code{Verification.md}.\par}
+
+\subh{From Sharp Dyads II to T069}
+The two records of 21 December use the same underlying estimate. The simple-zero proof finishes with the multiplicity inequality. The later proof stops at the distinct count. Both retain Liu's detectors and original weights, with the shared residual estimate of Section 3.
+
+Sofia de la Cerda [5] had added 146 columns to a Gram factor common to the two non-simple classes. Bei Yi's T069 [6] identifies both source revisions and combines those columns with the midpoint and disjoint-class argument from [2]. The resulting proof computes the joint totals anew. Its source notice provides direct evidence of mathematical reuse.
+
+\subh{From T069 to Z-4265}
+Rafa{\l} Wiktorowicz [7] starts from T069. His submission describes integer coordinate descent on 3,054 entries of the shared factor and a fresh calculation of 98 suffix pairs. The simple-zero file also attributes its adaptation of the ranked targets directly to the \emph{Sharp Dyads II} simple-zero source. The elementary inequality $S\ge2D-N$ predates these adaptations.
+
+\subh{What Sharp Dyads III took from T069}
+The exchange went in both directions. The revision notes in [8, lines 14--32] credit T069 for an earlier compact representation of suffix sums and for techniques adopted in v6, including packed local accumulators and ordered runs. The three Gram updates were retained through those changes. The role of Z-4265 here is as the immediate numerical predecessor against which the service checked strict improvement.
+
+These attributions document reuse in particular proof files. They establish neither priority for the underlying general techniques nor independent specialist review of the present paper.
+\newpage
+\sect{8}{Verification record and sources}
+On 26 December 2026 at 12:46:40.504 UTC the service recorded \code{kernel-verified} for \site{sharp-dyads-iii-d24-projected-distinct-v8}{Sharp Dyads III, Distinct v8} under N Thomson (\code{@Pealie}). The service log reports 231,655 declarations checked without error by nanoda 0.4.32 and acceptance by the Lean kernel. The attestation covers strict improvement and the two distinct-zero statements. Formula \eqref{simple} is a mathematical consequence. The subset experiment and the timing comparisons are separate from this attestation.
+
+The declaration \code{PrimePair24.bound} takes RH as an argument. The pre-link axiom report names a placeholder for this dependency. After linking, the comparator checked the RH declaration and the three targets against the allowed axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound} [8,9]. The reference file in the log specifies the statements for comparison. Its placeholder warnings relate to that file.
+
+\subh{Reproduction}
+The \href{https://github.com/Pealie/sharp-dyads-iii}{publication repository} contains the original Lean file and the service evidence. The arithmetic scripts read the archived source as data. They check the inverse identity, trace, row sums, rational comparisons and the eight cases in Table 2. The guide distinguishes these tests from replaying the full formal proof in the pinned environment. The published evidence identifies the source, the reference export and the solution export separately.
+
+\subh{Primary sources}
+{\small\setlength{\parskip}{4.5pt}
+\refitem{1}{N. Thomson. \href{https://pealie.github.io/sharp-dyads-ii/}{\emph{Prime-product weights and simple zeros of the Riemann zeta-function on sharp dyadic intervals}}. Sharp Dyads II, 20 December 2026, especially Sections 2, 5--7.}
+\refitem{2}{N. Thomson. \href{https://pealie.github.io/sharp-dyads-ii/companion/}{\emph{Distinct and simple zeros of the Riemann zeta-function from a shared residual estimate}}. Companion note, 21 December. Ranked proofs for \site{sharp-dyads-ii-d24-simple}{simple} and \site{sharp-dyads-ii-d24-distinct-v2}{distinct zeros}.}
+\refitem{3}{K. M. Knausg{\aa}rd. \site{knausgard-rh-marked9m-simple}{Marked detectors and the simple-zero bound}. Lean submission, 13 December 2026.}
+\refitem{4}{Y. Liu. \gh{tree/ee13965ff7128de42f345431bfc3cdc59a624141/submissions/yi-liu-r87c-k24-s33-f200-simple}{R87C-F200, 24-detector construction}. Lean submission, 16 December 2026.}
+\refitem{5}{S. de la Cerda. \site{distinct-shared-gram-k24-r146-v2}{Shared Gram correction with 146 columns}. Lean submission, 20 December 2026.}
+\refitem{6}{Bei Yi. \gh{blob/a4819ffc3b0de3001cc3b5a9baa02ea72d55c66e/submissions/beiyi-k24-shared-midpoint-t069-fast/proof/Solution.lean\#L1-L6}{T069, shared Gram and midpoint estimate}. Source notice and \site{beiyi-k24-shared-midpoint-t069-fast}{record}, 22 December 2026.}
+\refitem{7}{R. Wiktorowicz (NovaraX). Z-4265. Source notices for \gh{blob/09722cba48c4d921f98c13afb161e4bfaaed4405/submissions/novarax-z4265-critical-line/proof/Solution.lean\#L1-L14}{distinct} and \gh{blob/8d5eb5d776e352d016598d1630fdf4b3bedb53fd/submissions/novarax-z4265-simple-zeros-v2/proof/Solution.lean\#L1-L16}{simple zeros}, 25 December 2026.}
+\refitem{8}{N. Thomson. \gh{tree/fdb2395398f39b507e15cd6219a7c490e01ae1f1/submissions/sharp-dyads-iii-d24-projected-distinct-v8}{Sharp Dyads III, Distinct v8}. Lean source, manifest, verifier log and attestation. \gh{blob/161f78ba9346c2033073a496a8a46572843cfb17/data/records.json}{Record ledger at acceptance}, 26 December 2026.}
+\refitem{9}{Riemann zeta function challenge. \href{https://www.riemannzeta.fun/methodology}{Verification methodology} and \href{https://www.riemannzeta.fun/challenge}{statement of the distinct-zero problem}.}
+\refitem{10}{Riemann zeta function challenge. \gh{blob/6375f0da03f575738de76badedbdbe6c7ee89e4c/runtime/submission-queue.json\#L6-L27}{Archived v7 timeout receipt}, 25 December 2026.}
+}
+\subh{Authorship and AI assistance}
+{\small Neil Thomson directed the Prime-Pair Research Programme. OpenAI ChatGPT and Codex contributed to the mathematics, optimisation, Lean implementation, arithmetic checks and preparation of this manuscript. The preprint is available for independent specialist review.\par}
+\label{last}
+\end{document}
